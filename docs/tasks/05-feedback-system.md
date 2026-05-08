@@ -119,3 +119,12 @@ export function relativeTime(timestamp: number): string
 ## 完成后给用户的话
 
 报告改了哪些文件、装了哪些包、tsc 通过。停止。
+
+## 改动记录
+
+- **日期**: 2026-05-08
+- **改动文件**: `components/FeedbackModal.tsx`(新), `lib/deviceId.ts`(新), `lib/feedbackAggregation.ts`(新), `app/gym/[id].tsx`(改), `lib/gymStatus.ts`(改)
+- **新增依赖**: `expo-secure-store`, `expo-crypto`
+- **注意事项**: 聚合在客户端执行；换设备/重装会换 deviceId 导致频率限制重置
+
+> 详细验证方案见 `docs/changelogs/05-feedback-system.md`
