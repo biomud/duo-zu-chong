@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, Stack, type Href, useLocalSearchParams } from "expo-router";
+import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Linking,
@@ -10,6 +11,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { FeedbackModal } from "@/components/FeedbackModal";
 import { db } from "@/lib/db";
 import {
   daysSinceReset,
@@ -18,14 +20,33 @@ import {
   getStatusColor,
   getStatusDescription,
   getStatusLabel,
+  relativeTime,
 } from "@/lib/gymStatus";
+
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
 export default function GymDetailScreen() {
   const insets = useSafeAreaInsets();
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
+  const [feedbackCutoff] = useState(() => Date.now() - SEVEN_DAYS_MS);
   const params = useLocalSearchParams<{ id?: string | string[] }>();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
+  const gymId = id ?? "__missing__";
   const { isLoading, error, data } = db.useQuery({ gyms: {} });
+  const { data: feedbackData } = db.useQuery({
+    feedbacks: {
+      $: {
+        where: {
+          gymId,
+          createdAt: { $gte: feedbackCutoff },
+        },
+        order: { createdAt: "desc" },
+        limit: 10,
+      },
+    },
+  });
   const gym = data?.gyms?.find((item) => item.id === id);
+  const recentFeedbacks = feedbackData?.feedbacks ?? [];
 
   const openTel = () => {
     if (!gym?.phone) return;
@@ -45,10 +66,14 @@ export default function GymDetailScreen() {
   const status = gym ? getGymStatus(gym) : "fresh";
   const color = getStatusColor(status);
   const days = gym ? daysSinceReset(gym.lastResetDate) : 0;
+  const screenOptions = useMemo(
+    () => ({ title: gym?.name ?? "岩馆详情" }),
+    [gym?.name],
+  );
 
   return (
     <View className="flex-1 bg-neutral-50">
-      <Stack.Screen options={{ title: gym?.name ?? "岩馆详情" }} />
+      <Stack.Screen options={screenOptions} />
 
       {isLoading ? (
         <View className="flex-1 items-center justify-center">
@@ -135,9 +160,35 @@ export default function GymDetailScreen() {
               <Text className="text-lg font-semibold text-neutral-950">
                 最近社区反馈
               </Text>
-              <View className="items-center justify-center rounded-2xl bg-neutral-50 py-8">
-                <Text className="text-neutral-400">暂无反馈</Text>
-              </View>
+              {recentFeedbacks.length > 0 ? (
+                <View className="gap-2">
+                  {recentFeedbacks.map((feedback) => {
+                    const isChanging = feedback.type === "changing";
+                    return (
+                      <View
+                        key={feedback.id}
+                        className="flex-row items-center gap-3 rounded-2xl bg-neutral-50 px-3 py-3"
+                      >
+                        <Text className="text-2xl">
+                          {isChanging ? "🔧" : "✅"}
+                        </Text>
+                        <View className="flex-1">
+                          <Text className="font-semibold text-neutral-900">
+                            {isChanging ? "正在换线" : "已换好"}
+                          </Text>
+                          <Text className="text-sm text-neutral-500">
+                            {relativeTime(feedback.createdAt)}
+                          </Text>
+                        </View>
+                      </View>
+                    );
+                  })}
+                </View>
+              ) : (
+                <View className="items-center justify-center rounded-2xl bg-neutral-50 py-8">
+                  <Text className="text-neutral-400">暂无反馈</Text>
+                </View>
+              )}
             </View>
           </ScrollView>
 
@@ -145,7 +196,10 @@ export default function GymDetailScreen() {
             className="absolute bottom-0 left-0 right-0 flex-row gap-3 border-t border-neutral-200 bg-white px-4 pt-3"
             style={{ paddingBottom: insets.bottom + 12 }}
           >
-            <Pressable className="h-12 flex-1 items-center justify-center rounded-2xl border border-neutral-200 bg-white">
+            <Pressable
+              onPress={() => setIsFeedbackOpen(true)}
+              className="h-12 flex-1 items-center justify-center rounded-2xl border border-neutral-200 bg-white"
+            >
               <Text className="text-base font-semibold text-neutral-950">
                 提交换线反馈
               </Text>
@@ -159,6 +213,13 @@ export default function GymDetailScreen() {
               </Text>
             </Pressable>
           </View>
+
+          <FeedbackModal
+            visible={isFeedbackOpen}
+            gymId={gym.id}
+            gymName={gym.name}
+            onClose={() => setIsFeedbackOpen(false)}
+          />
         </>
       )}
     </View>
