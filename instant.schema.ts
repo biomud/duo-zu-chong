@@ -4,32 +4,58 @@ import { i } from "@instantdb/react-native";
 
 const _schema = i.schema({
   entities: {
-    $files: i.entity({
-      path: i.string().unique().indexed(),
-      url: i.string(),
+    gyms: i.entity({
+      name: i.string().indexed(),
+      district: i.string(),
+      address: i.string(),
+      phone: i.string().optional(),
+      officialLink: i.string(),
+      latitude: i.number(),
+      longitude: i.number(),
+      lastResetDate: i.string(),
+      resetStatus: i.string(),
     }),
-    $users: i.entity({
-      email: i.string().unique().indexed().optional(),
-      imageURL: i.string().optional(),
-      type: i.string().optional(),
+    feedbacks: i.entity({
+      gymId: i.string().indexed(),
+      deviceId: i.string().indexed(),
+      type: i.string(),
+      createdAt: i.number().indexed(),
     }),
-    colors: i.entity({
-      value: i.string(),
+    checkins: i.entity({
+      gymId: i.string().indexed(),
+      deviceId: i.string().indexed(),
+      createdAt: i.number().indexed(),
+      gpsVerified: i.boolean(),
+      distanceMeters: i.number(),
+      feel: i.string(),
     }),
   },
   rooms: {},
   links: {
-    $usersLinkedPrimaryUser: {
+    gymFeedbacks: {
       forward: {
-        on: "$users",
-        has: "one",
-        label: "linkedPrimaryUser",
-        onDelete: "cascade",
+        on: "gyms",
+        has: "many",
+        label: "feedbacks",
       },
       reverse: {
-        on: "$users",
+        on: "feedbacks",
+        has: "one",
+        label: "gym",
+        onDelete: "cascade",
+      },
+    },
+    gymCheckins: {
+      forward: {
+        on: "gyms",
         has: "many",
-        label: "linkedGuestUsers",
+        label: "checkins",
+      },
+      reverse: {
+        on: "checkins",
+        has: "one",
+        label: "gym",
+        onDelete: "cascade",
       },
     },
   },

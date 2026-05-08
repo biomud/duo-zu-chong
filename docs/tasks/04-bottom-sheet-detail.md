@@ -80,15 +80,27 @@ export function formatDuration(days: number): string
 - 不要做"换线情报"tab 的功能（占位即可）
 - 不要安装第三方 bottom sheet 库（用 React Native 原生 Modal）
 
-## 验收标准
+## 验收标准（Codex 自检）
 
-- [ ] 首页点击任一岩馆，从底部弹出 bottom sheet
-- [ ] Bottom sheet 显示岩馆名、状态色图标、术语、描述、距上次换线时间
-- [ ] "打卡记录"显示当前 deviceId 在该岩馆的次数（暂时全是 0，因为还没实现打卡）
-- [ ] 点击 bottom sheet 的"我来磕线了"，跳到 `/checkin/[gymId]` 占位页
-- [ ] 点击 bottom sheet 的"查看详情"，跳到 `/gym/[id]` 详情页
-- [ ] 详情页显示完整信息（地址、电话、官方链接）
-- [ ] 详情页电话能调起拨号（真机测试）
-- [ ] 详情页官方链接能调起浏览器
-- [ ] 详情页底部"我来磕线了"按钮跳到 `/checkin/[gymId]`
-- [ ] Bottom sheet 半透明背景，点击空白处或下滑可关闭
+- [ ] 文件存在：`components/GymBottomSheet.tsx`、`app/gym/[id].tsx`、`app/checkin/[gymId].tsx`
+- [ ] `lib/gymStatus.ts` 新增 `getStatusDescription` 与 `formatDuration` 导出
+- [ ] `npx tsc --noEmit` 无报错
+- [ ] Bottom sheet 用 React Native 原生 `Modal` 实现，未引入第三方库
+- [ ] 详情页电话/链接用 `Linking.openURL` 调用
+
+## 不要做的验证
+
+- ❌ 不要运行 `npx expo start`
+- ❌ 不要试图模拟点击或截屏
+
+## 用户手动验证清单
+
+- [ ] 点击首页岩馆 → bottom sheet 弹出
+- [ ] 信息齐全（名字、颜色图标、术语、距上次换线）
+- [ ] 我来磕线了 / 查看详情 跳转正确
+- [ ] 详情页电话能调起拨号、链接能开浏览器
+- [ ] Bottom sheet 点击空白能关闭
+
+## 完成后给用户的话
+
+报告改了哪些文件、tsc 通过。停止。

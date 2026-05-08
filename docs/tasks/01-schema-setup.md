@@ -27,8 +27,9 @@
 
 ## 要修改的文件
 
-1. `instant.schema.ts` — 替换默认的 demo schema
-2. `lib/db.ts` — 确保 schema 导入正确，类型对齐
+1. `instant.schema.ts` — 替换默认的 demo schema（删掉 `colors` entity）
+2. `app/index.tsx` — 因旧 demo 页面引用 `colors`，删除 demo 内容，改为最简占位（一个 `<Text>多足虫</Text>`），Task 03 会重写整个首页
+3. `lib/db.ts` — 通常无需改动（schema 类型自动推断），如有 import 报错才改
 
 ---
 
@@ -99,10 +100,17 @@ gymCheckins:  gym has many checkins  (gymId)
 
 ---
 
-## 验收标准
+## 验收标准（Codex 自检）
 
-- [ ] `instant.schema.ts` 包含 `gyms`、`feedbacks`、`checkins` 三个 entity
-- [ ] 每个 entity 的字段和索引与上方要求一致
-- [ ] `lib/db.ts` 能正确 import schema 且没有 TypeScript 报错
-- [ ] 运行 `npx instant-cli push` 后终端显示成功（无报错）
-- [ ] 运行 `npx expo start` 后 app 正常启动（不崩溃）
+- [ ] `instant.schema.ts` 包含 `gyms`、`feedbacks`、`checkins` 三个 entity，字段与索引符合上方要求
+- [ ] 运行 `npx tsc --noEmit` 无任何报错
+- [ ] 运行 `npx instant-cli push --yes` 输出包含 "Schema updated"
+
+## 不要做的验证
+
+- ❌ 不要运行 `npx expo start`（交互式进程，会卡住）
+- ❌ 不要在手机上测试（用户手动做）
+
+## 完成后给用户的话
+
+简短报告：改了哪些文件、tsc 通过、schema push 成功。然后停止，等用户在手机上用 Expo Go 验证。

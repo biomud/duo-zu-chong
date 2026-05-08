@@ -75,14 +75,26 @@ export function useFilteredGyms(
 - 不要为 Android 配置 Google Maps API key（MVP 仅 iOS 测试）
 - 不要换地图库（react-native-maps 是 Expo 官方推荐）
 
-## 验收标准
+## 验收标准（Codex 自检）
 
-- [ ] 首页切换到地图视图能看到上海市地图
-- [ ] 所有岩馆按经纬度显示为 marker
-- [ ] Marker 颜色对应状态：绿/黄/红
-- [ ] 点击 marker 弹出 GymBottomSheet（与列表视图行为一致）
-- [ ] 顶部筛选（红/黄/绿）实时影响地图上 marker 显示
-- [ ] 顶部搜索输入实时影响地图上 marker 显示
-- [ ] 切换回列表视图，所有数据/筛选/搜索状态保持
-- [ ] iOS 真机测试：地图能正常加载，pan / zoom 流畅
-- [ ] 用户已授权定位时，地图显示蓝色当前位置点
+- [ ] 文件存在：`components/GymMap.tsx`、`hooks/useFilteredGyms.ts`
+- [ ] `react-native-maps` 已通过 `npx expo install` 安装
+- [ ] `npx tsc --noEmit` 无报错
+- [ ] 首页根据 viewMode state 切换 list/map（旧"地图占位"已删）
+- [ ] Marker 颜色用状态色映射，不是默认红色
+
+## 不要做的验证
+
+- ❌ 不要运行 `npx expo start`
+- ❌ 不要尝试在模拟器跑
+
+## 用户手动验证清单
+
+- [ ] iOS 真机：切到地图能看到上海地图
+- [ ] Marker 颜色正确，点击弹 bottom sheet
+- [ ] 搜索/筛选实时影响 marker
+- [ ] 切回列表，状态保持
+
+## 完成后给用户的话
+
+报告改了哪些文件、装了哪些包、tsc 通过。停止。

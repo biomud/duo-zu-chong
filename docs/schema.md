@@ -21,7 +21,7 @@
 | `lastResetDate` | string | 上次换线日期，ISO 格式 "YYYY-MM-DD" |
 | `resetStatus` | string | `"normal"` \| `"changing"` \| `"unknown"` |
 
-索引：`name`（唯一），`district`
+索引：`name`
 
 ---
 

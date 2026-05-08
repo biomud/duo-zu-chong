@@ -35,12 +35,18 @@
 - 不要修改 `app/` 下任何文件
 - 不要写入 `feedbacks` 或 `checkins` 数据（保持空，后续真实使用产生）
 
-## 验收标准
+## 验收标准（Codex 自检）
 
-- [ ] `scripts/seed.ts` 文件存在，能用 `npm run seed` 运行
-- [ ] 运行后终端显示成功，无报错
-- [ ] 在 [InstantDB Dashboard](https://www.instantdb.com/dash) 能看到 3-5 条 gym 记录
-- [ ] 至少有 1 条 `lastResetDate` 是今天往前 5 天内（新鲜期）
-- [ ] 至少有 1 条是 14-24 天内（半衰期）
-- [ ] 至少有 1 条是 25+ 天前（高危期）
-- [ ] 重复运行 `npm run seed` 不会创建重复数据（脚本应该幂等：先按 name 查找，存在则跳过或 update）
+- [ ] `scripts/seed.ts` 文件存在
+- [ ] 运行 `npm run seed`：终端无报错，打印写入的岩馆数量与状态分布（如"3 fresh, 1 half, 1 risk"）
+- [ ] 再运行一次 `npm run seed`：脚本幂等，输出"已存在，跳过"或"更新"，不创建重复 gym
+- [ ] `npx tsc --noEmit` 无报错
+
+## 不要做的验证
+
+- ❌ 不要运行 `npx expo start`
+- ❌ 不要尝试登录 InstantDB Dashboard 验证
+
+## 完成后给用户的话
+
+简短报告：脚本运行成功，写入了 N 条 gym 记录，状态分布如何。等用户去 dashboard 查看或进入下一任务。
