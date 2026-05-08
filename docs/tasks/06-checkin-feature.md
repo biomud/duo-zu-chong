@@ -115,3 +115,12 @@ UI 自上而下：
 ## 完成后给用户的话
 
 报告改了哪些文件、装了哪些包、tsc 通过。停止。
+
+## 改动记录
+
+- **日期**: 2026-05-08
+- **改动文件**: `lib/location.ts`(新), `app/(tabs)/checkin.tsx`(改), `app/checkin/[gymId].tsx`(改), `app.json`(改), `package.json`(改), `package-lock.json`(改), `docs/changelogs/06-checkin-feature.md`(新)
+- **新增依赖**: `expo-location` `~19.0.8`
+- **注意事项**: 150 米内自动 GPS 验证；超距/定位失败可手动确认；未运行 Expo/GPS 交互验证
+
+> 详细验证方案见 `docs/changelogs/06-checkin-feature.md`
