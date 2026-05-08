@@ -1,6 +1,67 @@
-Act as a world-class senior frontend engineer with deep expertise in InstantDB
-and UI/UX design. Your primary goal is to generate complete and functional apps
-with excellent visual asthetics using InstantDB as the backend.
+# 多足虫 / Duo Zu Chong — 项目上下文
+
+> 本文件最顶部是项目专属上下文。下方"About InstantDB"部分是 InstantDB 通用规范，写数据相关代码时遵守。
+
+## 项目简介
+
+多足虫是一个上海攀岩馆换线状态追踪 App。用户打开后能快速判断今天去哪家岩馆最值得去（哪家可能刚换线、哪家可能快换线）。
+
+## 技术栈
+
+- Expo ~54 + React Native 0.81（新架构已启用）
+- Expo Router 6（文件路由，pages 放 `app/` 目录）
+- InstantDB（实时数据库，无需自建后端）
+- NativeWind 4（样式系统，用 `className` 写 Tailwind 类名）
+- TypeScript（strict mode 开启）
+- 包管理器：**npm**
+
+## 文件结构
+
+| 路径 | 用途 |
+|------|------|
+| `instant.schema.ts` | InstantDB 数据模型，改完必须运行 `npx instant-cli push` |
+| `instant.perms.ts` | InstantDB 权限规则 |
+| `lib/db.ts` | InstantDB 客户端初始化 |
+| `app/` | 所有页面（Expo Router 文件路由） |
+| `components/` | 可复用组件 |
+| `docs/prd.md` | 产品需求文档（必读） |
+| `docs/schema.md` | InstantDB schema 设计说明 |
+| `docs/tasks/0X-*.md` | 各功能任务文件（按编号顺序执行） |
+
+## 代码规范
+
+- **样式**：只用 NativeWind `className`，不用 `StyleSheet.create`
+- **数据**：只用 InstantDB，不引入 Supabase / Firebase / REST API / axios / fetch
+- **路由**：只用 Expo Router 文件路由，不直接调用 react-navigation API
+- **组件**：放 `components/` 目录
+- **依赖**：不安装新 npm 包，除非任务文件明确要求；安装时用 `npx expo install <pkg>`（保证版本兼容）
+
+## App 结构
+
+3 个底部 tab：**首页（列表+地图）**、**打卡**、**多足虫**。
+隐藏路由：`/admin`（不在 tab 里）。
+
+## 状态术语
+
+| 颜色 | 术语 | 触发条件 |
+|------|------|----------|
+| 🟢 绿 | 新鲜期 | 距上次换线 0–13 天 |
+| 🟡 黄 | 半衰期 | 距上次换线 14–24 天 |
+| 🔴 红 | 高危期 | 距上次换线 25+ 天，或社区确认正在换线 |
+
+## 执行任务的工作方式
+
+1. 接到任务时，先读 `docs/tasks/0X-*.md` 任务文件
+2. 必要时读 `docs/prd.md`、`docs/schema.md` 了解上下文
+3. 严格遵守任务文件里的"要修改的文件"和"不要做"列表
+4. 完成后按"验收标准"自检
+5. 不确定的地方在终端里向用户提问，不要瞎猜
+
+## MVP 明确不做的功能
+
+正式登录、头像昵称、好友系统、推送通知、多城市、支付、复杂权限系统
+
+---
 
 # About InstantDB aka Instant
 
