@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { GymBottomSheet } from "@/components/GymBottomSheet";
 import type { AppSchema } from "@/instant.schema";
 import { db } from "@/lib/db";
 import {
@@ -32,6 +33,7 @@ export default function HomeScreen() {
     new Set(ALL_STATUSES),
   );
   const [view, setView] = useState<"list" | "map">("list");
+  const [selectedGym, setSelectedGym] = useState<Gym | null>(null);
 
   const { isLoading, error, data } = db.useQuery({ gyms: {} });
 
@@ -135,9 +137,12 @@ export default function HomeScreen() {
             paddingBottom: insets.bottom + 24,
             gap: 10,
           }}
-          renderItem={({ item }) => <GymCard gym={item} />}
+          renderItem={({ item }) => (
+            <GymCard gym={item} onPress={() => setSelectedGym(item)} />
+          )}
         />
       )}
+      <GymBottomSheet gym={selectedGym} onClose={() => setSelectedGym(null)} />
     </View>
   );
 }
@@ -175,14 +180,14 @@ function StatusChip({
   );
 }
 
-function GymCard({ gym }: { gym: Gym }) {
+function GymCard({ gym, onPress }: { gym: Gym; onPress: () => void }) {
   const status = getGymStatus(gym);
   const color = getStatusColor(status);
   const days = daysSinceReset(gym.lastResetDate);
 
   return (
     <Pressable
-      onPress={() => console.log(gym.id)}
+      onPress={onPress}
       className="flex-row items-center bg-white rounded-2xl p-4 border border-neutral-100"
       style={{ boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)" }}
     >

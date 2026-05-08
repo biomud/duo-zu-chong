@@ -42,6 +42,10 @@ export function getStatusColor(status: GymStatus): string {
 }
 
 export function getStatusBlurb(status: GymStatus): string {
+  return getStatusDescription(status);
+}
+
+export function getStatusDescription(status: GymStatus): string {
   switch (status) {
     case "fresh":
       return "刚换线不久，线路新鲜，值得来磕";
@@ -50,4 +54,11 @@ export function getStatusBlurb(status: GymStatus): string {
     case "risk":
       return "已经过去很久，换线概率高，建议查看公众号";
   }
+}
+
+export function formatDuration(days: number): string {
+  const safeDays = Math.max(0, Math.floor(days));
+  if (safeDays < 7) return `约 ${safeDays} 天`;
+  if (safeDays < 60) return `约 ${Math.round(safeDays / 7)} 周`;
+  return `约 ${Math.round(safeDays / 30)} 个月`;
 }
