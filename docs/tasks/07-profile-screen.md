@@ -115,3 +115,12 @@ export function useDeviceId(): string | null
 ## 完成后给用户的话
 
 报告改了哪些文件、tsc 通过。停止。
+
+## 改动记录
+
+- **日期**: 2026-05-08
+- **改动文件**: `lib/levels.ts`(新), `lib/asciiBug.ts`(新), `hooks/useDeviceId.ts`(新), `app/(tabs)/profile.tsx`(改), `docs/changelogs/07-profile-screen.md`(新)
+- **新增依赖**: 无
+- **注意事项**: 统计仅基于当前设备 `deviceId`；ASCII 最多显示 32 条腿避免溢出；未运行 Expo/GPS/交互验证
+
+> 详细验证方案见 `docs/changelogs/07-profile-screen.md`
