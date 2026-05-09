@@ -1,5 +1,4 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { InstaQLEntity } from "@instantdb/react-native";
 import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -12,7 +11,8 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { GymBottomSheet } from "@/components/GymBottomSheet";
-import type { AppSchema } from "@/instant.schema";
+import { GymMap } from "@/components/GymMap";
+import { useFilteredGyms, type Gym } from "@/hooks/useFilteredGyms";
 import { db } from "@/lib/db";
 import {
   daysSinceReset,
@@ -21,8 +21,6 @@ import {
   getStatusLabel,
   type GymStatus,
 } from "@/lib/gymStatus";
-
-type Gym = InstaQLEntity<AppSchema, "gyms">;
 
 const ALL_STATUSES: GymStatus[] = ["fresh", "half", "risk"];
 
@@ -36,21 +34,13 @@ export default function HomeScreen() {
   const [selectedGym, setSelectedGym] = useState<Gym | null>(null);
 
   const { isLoading, error, data } = db.useQuery({ gyms: {} });
+  const gyms = data?.gyms ?? [];
 
-  const filtered = useMemo(() => {
-    const gyms = data?.gyms ?? [];
-    const q = search.trim().toLowerCase();
-    return gyms
-      .filter((gym) => {
-        if (!activeStatuses.has(getGymStatus(gym))) return false;
-        if (!q) return true;
-        return (
-          gym.name.toLowerCase().includes(q) ||
-          gym.district.toLowerCase().includes(q)
-        );
-      })
-      .sort((a, b) => daysSinceReset(a.lastResetDate) - daysSinceReset(b.lastResetDate));
-  }, [data?.gyms, search, activeStatuses]);
+  const activeStatusList = useMemo(
+    () => ALL_STATUSES.filter((status) => activeStatuses.has(status)),
+    [activeStatuses],
+  );
+  const filtered = useFilteredGyms(gyms, search, activeStatusList);
 
   const toggleStatus = (s: GymStatus) => {
     setActiveStatuses((prev) => {
@@ -110,11 +100,7 @@ export default function HomeScreen() {
         </Pressable>
       </View>
 
-      {view === "map" ? (
-        <View className="flex-1 items-center justify-center">
-          <Text className="text-neutral-400">地图占位</Text>
-        </View>
-      ) : isLoading ? (
+      {isLoading ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator color="#737373" />
         </View>
@@ -127,6 +113,15 @@ export default function HomeScreen() {
       ) : filtered.length === 0 ? (
         <View className="flex-1 items-center justify-center">
           <Text className="text-neutral-400">没有匹配的岩馆</Text>
+        </View>
+      ) : view === "map" ? (
+        <View className="flex-1">
+          <GymMap
+            gyms={gyms}
+            filter={activeStatusList}
+            searchQuery={search}
+            onSelectGym={setSelectedGym}
+          />
         </View>
       ) : (
         <FlatList

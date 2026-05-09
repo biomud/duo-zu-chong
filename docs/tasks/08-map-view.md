@@ -98,3 +98,12 @@ export function useFilteredGyms(
 ## 完成后给用户的话
 
 报告改了哪些文件、装了哪些包、tsc 通过。停止。
+
+## 改动记录
+
+- **日期**: 2026-05-09
+- **改动文件**: `components/GymMap.tsx`(新), `hooks/useFilteredGyms.ts`(新), `app/(tabs)/index.tsx`(改), `package.json`(改), `package-lock.json`(改)
+- **新增依赖**: `react-native-maps@1.20.1`
+- **注意事项**: 地图仅按 MVP 要求验证 iOS；搜索/筛选逻辑已抽为共享 hook；marker 集合变化时会重建地图实例以规避原生 marker 插入崩溃
+
+> 详细验证方案见 `docs/changelogs/08-map-view.md`
