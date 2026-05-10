@@ -1,14 +1,20 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 
+import { palette } from "@/components/ui";
+
 export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: "#0a0a0a",
+        tabBarActiveTintColor: palette.primary,
         tabBarInactiveTintColor: "#a3a3a3",
-        tabBarLabelStyle: { fontSize: 11 },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: "700" },
+        tabBarStyle: {
+          borderTopColor: palette.line,
+          backgroundColor: palette.surface,
+        },
       }}
     >
       <Tabs.Screen

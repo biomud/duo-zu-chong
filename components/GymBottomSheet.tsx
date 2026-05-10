@@ -20,6 +20,14 @@ import {
   getStatusDescription,
   getStatusLabel,
 } from "@/lib/gymStatus";
+import {
+  getDecisionLabel,
+  MetricPill,
+  palette,
+  PrimaryButton,
+  SecondaryButton,
+  StatusBadge,
+} from "@/components/ui";
 
 export type GymWithCheckinCount = InstaQLEntity<AppSchema, "gyms">;
 
@@ -62,92 +70,94 @@ export function GymBottomSheet({ gym, onClose }: Props) {
       onRequestClose={onClose}
     >
       <TouchableWithoutFeedback onPress={onClose}>
-        <View className="flex-1 justify-end bg-black/40">
+        <View className="flex-1 justify-end bg-black/35">
           <TouchableWithoutFeedback>
             <View
-              className="rounded-t-[28px] bg-white px-5 pt-4"
-              style={{ paddingBottom: insets.bottom + 14 }}
+              className="rounded-t-[30px] border-t px-5 pt-4"
+              style={{
+                backgroundColor: palette.surface,
+                borderColor: palette.line,
+                paddingBottom: insets.bottom + 16,
+              }}
             >
-              <View className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-neutral-200" />
+              <View className="mx-auto mb-5 h-1.5 w-12 rounded-full bg-neutral-200" />
 
               {gym ? (
-                <View className="gap-4">
-                  <View className="items-center gap-3">
-                    <Text
-                      className="text-center text-2xl font-bold text-neutral-950"
-                      selectable
-                    >
-                      {gym.name}
-                    </Text>
-                    <View
-                      className="h-20 w-20 items-center justify-center rounded-full"
-                      style={{ backgroundColor: color }}
-                    >
-                      <Ionicons name="flash" size={34} color="#ffffff" />
-                    </View>
-                    <View className="items-center gap-1">
+                <View className="gap-5">
+                  <View className="flex-row items-start justify-between gap-4">
+                    <View className="flex-1 gap-1">
                       <Text
-                        className="text-xl font-semibold"
-                        style={{ color }}
+                        className="text-2xl font-black text-neutral-950"
                         selectable
                       >
-                        {getStatusLabel(status)}
+                        {gym.name}
                       </Text>
-                      <Text
-                        className="text-center text-sm leading-5 text-neutral-500"
-                        selectable
-                      >
-                        {getStatusDescription(status)}
-                      </Text>
-                      <Text
-                        className="text-center text-sm font-medium text-neutral-800"
-                        selectable
-                      >
-                        距上次换线 {formatDuration(days)}
+                      <Text className="text-sm font-medium text-neutral-500" selectable>
+                        {gym.district}
                       </Text>
                     </View>
+                    <StatusBadge status={status} />
                   </View>
 
-                  <Pressable
-                    disabled
-                    className="h-11 items-center justify-center rounded-full border border-dashed border-neutral-200 bg-neutral-100"
+                  <View
+                    className="gap-3 rounded-3xl px-4 py-4"
+                    style={{ backgroundColor: `${color}12` }}
                   >
-                    <Text className="text-sm font-medium text-neutral-400">
-                      换线情报
+                    <View className="flex-row items-center gap-3">
+                      <View
+                        className="h-12 w-12 items-center justify-center rounded-2xl"
+                        style={{ backgroundColor: color }}
+                      >
+                        <Ionicons name="flash" size={24} color="#ffffff" />
+                      </View>
+                      <View className="flex-1 gap-0.5">
+                        <Text className="text-xl font-black" style={{ color }} selectable>
+                          {getDecisionLabel(status)}
+                        </Text>
+                        <Text className="text-sm font-bold" style={{ color }} selectable>
+                          {getStatusLabel(status)} · 距上次换线 {formatDuration(days)}
+                        </Text>
+                      </View>
+                    </View>
+                    <Text className="text-sm leading-5 text-neutral-600" selectable>
+                      {getStatusDescription(status)}
                     </Text>
-                  </Pressable>
+                  </View>
 
-                  <Pressable
+                  <View className="flex-row gap-2">
+                    <MetricPill label="上次换线" value={formatDuration(days)} />
+                    <MetricPill label="累计打卡" value={`${checkinCount} 次`} />
+                    <MetricPill label="换线情报" value="MVP 占位" />
+                  </View>
+
+                  <PrimaryButton
+                    label="我来磕线了"
+                    icon="footsteps-outline"
                     onPress={goToCheckin}
-                    className="h-[52px] items-center justify-center rounded-2xl bg-neutral-950"
-                  >
-                    <Text className="text-base font-semibold text-white">
-                      我来磕线了
-                    </Text>
-                  </Pressable>
+                  />
 
-                  <View className="rounded-2xl border border-neutral-100 bg-neutral-50 px-4 py-3">
-                    <Text
-                      className="text-sm font-medium text-neutral-700"
-                      selectable
+                  <View className="flex-row gap-3">
+                    <View className="flex-1">
+                      <SecondaryButton
+                        label="查看详情"
+                        icon="document-text-outline"
+                        onPress={goToDetail}
+                      />
+                    </View>
+                    <Pressable
+                      disabled
+                      className="h-12 flex-1 flex-row items-center justify-center gap-2 rounded-2xl border px-4"
+                      style={{
+                        backgroundColor: palette.softSurface,
+                        borderColor: palette.line,
+                      }}
                     >
-                      打卡记录：{checkinCount} 次
-                    </Text>
+                      <Ionicons name="newspaper-outline" size={18} color={palette.faint} />
+                      <Text className="text-sm font-bold text-neutral-400">
+                        情报稍后开放
+                      </Text>
+                    </Pressable>
                   </View>
-
-                  <Pressable
-                    onPress={goToDetail}
-                    className="h-12 flex-row items-center justify-center gap-1 rounded-2xl border border-neutral-200 bg-white"
-                  >
-                    <Text className="text-base font-semibold text-neutral-950">
-                      查看详情
-                    </Text>
-                    <Ionicons
-                      name="chevron-forward"
-                      size={18}
-                      color="#0a0a0a"
-                    />
-                  </Pressable>
                 </View>
               ) : null}
             </View>

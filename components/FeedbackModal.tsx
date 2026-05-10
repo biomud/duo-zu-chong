@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { id } from "@instantdb/react-native";
 import { useState } from "react";
 import {
@@ -12,6 +13,7 @@ import {
   View,
 } from "react-native";
 
+import { palette, SecondaryButton } from "@/components/ui";
 import {
   checkAndApplyAggregation,
   FEEDBACK_WINDOW_MS,
@@ -34,21 +36,27 @@ type Props = {
 
 const feedbackOptions: {
   type: FeedbackType;
-  icon: string;
+  icon: keyof typeof Ionicons.glyphMap;
   label: string;
   description: string;
+  color: string;
+  backgroundColor: string;
 }[] = [
   {
     type: "changing",
-    icon: "🔧",
+    icon: "construct-outline",
     label: "正在换线",
     description: "社区确认岩馆正在拆线或装线",
+    color: "#dc2626",
+    backgroundColor: palette.dangerSoft,
   },
   {
     type: "completed",
-    icon: "✅",
+    icon: "checkmark-circle-outline",
     label: "已换好",
     description: "新线已经开放，可以去磕",
+    color: palette.primary,
+    backgroundColor: palette.primarySoft,
   },
 ];
 
@@ -140,15 +148,18 @@ export function FeedbackModal({ visible, gymId, gymName, onClose }: Props) {
       <TouchableWithoutFeedback onPress={handleClose}>
         <View className="flex-1 items-center justify-center bg-black/40 px-6">
           <TouchableWithoutFeedback>
-            <View className="w-full max-w-[420px] gap-4 rounded-3xl bg-white p-5">
+            <View
+              className="w-full max-w-[420px] gap-5 rounded-3xl border p-5"
+              style={{ backgroundColor: palette.surface, borderColor: palette.line }}
+            >
               <View className="gap-2">
                 <Text
-                  className="text-center text-xl font-bold text-neutral-950"
+                  className="text-center text-xl font-black text-neutral-950"
                   selectable
                 >
                   反馈 {gymName} 的换线状态
                 </Text>
-                <Text className="text-center text-sm text-neutral-500">
+                <Text className="text-center text-sm font-medium text-neutral-500">
                   同一设备同一状态 72 小时内只能反馈一次
                 </Text>
               </View>
@@ -163,23 +174,31 @@ export function FeedbackModal({ visible, gymId, gymName, onClose }: Props) {
                       key={option.type}
                       disabled={isDisabled}
                       onPress={() => handleSubmit(option.type)}
-                      className={`flex-row items-center gap-3 rounded-2xl border p-4 ${
-                        isDisabled
-                          ? "border-neutral-100 bg-neutral-50"
-                          : "border-neutral-200 bg-white"
-                      }`}
+                      className="min-h-[78px] flex-row items-center gap-3 rounded-2xl border p-4"
+                      style={{
+                        borderColor: palette.line,
+                        backgroundColor: isDisabled
+                          ? palette.softSurface
+                          : palette.surface,
+                        opacity: isDisabled ? 0.65 : 1,
+                      }}
                     >
-                      <Text className="text-3xl">{option.icon}</Text>
+                      <View
+                        className="h-11 w-11 items-center justify-center rounded-2xl"
+                        style={{ backgroundColor: option.backgroundColor }}
+                      >
+                        <Ionicons name={option.icon} size={23} color={option.color} />
+                      </View>
                       <View className="flex-1 gap-1">
-                        <Text className="text-base font-semibold text-neutral-950">
+                        <Text className="text-base font-black text-neutral-950">
                           {option.label}
                         </Text>
-                        <Text className="text-sm text-neutral-500">
+                        <Text className="text-sm font-medium text-neutral-500">
                           {option.description}
                         </Text>
                       </View>
                       {isSubmitting ? (
-                        <ActivityIndicator color="#737373" />
+                        <ActivityIndicator color={palette.primary} />
                       ) : null}
                     </Pressable>
                   );
@@ -187,20 +206,16 @@ export function FeedbackModal({ visible, gymId, gymName, onClose }: Props) {
               </View>
 
               {errorMessage ? (
-                <Text className="text-center text-sm text-red-500" selectable>
+                <Text className="text-center text-sm font-semibold text-red-500" selectable>
                   {errorMessage}
                 </Text>
               ) : null}
 
-              <Pressable
-                disabled={submittingType !== null}
+              <SecondaryButton
+                label="取消"
                 onPress={handleClose}
-                className="h-11 items-center justify-center rounded-2xl bg-neutral-100"
-              >
-                <Text className="text-base font-semibold text-neutral-700">
-                  取消
-                </Text>
-              </Pressable>
+                disabled={submittingType !== null}
+              />
             </View>
           </TouchableWithoutFeedback>
         </View>

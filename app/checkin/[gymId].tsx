@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { palette, PrimaryButton, SecondaryButton } from "@/components/ui";
 import { db } from "@/lib/db";
 import { getDeviceId } from "@/lib/deviceId";
 import {
@@ -32,7 +33,7 @@ const GPS_THRESHOLD_METERS = 150;
 
 const FEEL_OPTIONS: {
   value: Feel;
-  icon: string;
+  icon: keyof typeof Ionicons.glyphMap;
   label: string;
   description: string;
   color: string;
@@ -40,25 +41,25 @@ const FEEL_OPTIONS: {
 }[] = [
   {
     value: "hard",
-    icon: "💪",
-    label: "hard",
-    description: "今天线路偏硬",
+    icon: "fitness-outline",
+    label: "偏硬",
+    description: "今天线路比预期更吃力",
     color: "#dc2626",
     backgroundColor: "#fee2e2",
   },
   {
     value: "normal",
-    icon: "👍",
-    label: "normal",
-    description: "体感正常",
-    color: "#16a34a",
-    backgroundColor: "#dcfce7",
+    icon: "checkmark-circle-outline",
+    label: "正常",
+    description: "线路状态和难度都稳定",
+    color: palette.primary,
+    backgroundColor: palette.primarySoft,
   },
   {
     value: "soft",
-    icon: "😅",
-    label: "soft",
-    description: "今天线路偏软",
+    icon: "sparkles-outline",
+    label: "偏软",
+    description: "今天线路比标级更友好",
     color: "#2563eb",
     backgroundColor: "#dbeafe",
   },
@@ -75,7 +76,7 @@ export default function CheckinFlowScreen() {
   const [permissionState, setPermissionState] =
     useState<LocationPermissionState>("unknown");
   const [manualConfirmed, setManualConfirmed] = useState(false);
-  const [submittingFeel, setSubmittingFeel] = useState<Feel | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [selectedFeel, setSelectedFeel] = useState<Feel | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -116,11 +117,10 @@ export default function CheckinFlowScreen() {
     };
   }, []);
 
-  const handleSelectFeel = async (feel: Feel) => {
-    if (!gym || submittingFeel) return;
+  const handleSubmit = async () => {
+    if (!gym || !selectedFeel || submitting) return;
 
-    setSelectedFeel(feel);
-    setSubmittingFeel(feel);
+    setSubmitting(true);
     setErrorMessage(null);
 
     try {
@@ -133,7 +133,7 @@ export default function CheckinFlowScreen() {
             createdAt: Date.now(),
             gpsVerified,
             distanceMeters: distanceForWrite,
-            feel,
+            feel: selectedFeel,
           })
           .link({ gym: gym.id }),
       );
@@ -147,16 +147,12 @@ export default function CheckinFlowScreen() {
       setErrorMessage(message);
       showToast(message);
     } finally {
-      setSubmittingFeel(null);
+      setSubmitting(false);
     }
   };
 
-  const retrySubmit = () => {
-    if (selectedFeel) handleSelectFeel(selectedFeel);
-  };
-
   return (
-    <View className="flex-1 bg-neutral-50">
+    <View className="flex-1" style={{ backgroundColor: palette.page }}>
       <Stack.Screen options={{ title }} />
 
       {isSuccess ? (
@@ -164,31 +160,31 @@ export default function CheckinFlowScreen() {
           className="flex-1 items-center justify-center gap-5 px-6"
           style={{ paddingBottom: insets.bottom + 24 }}
         >
-          <View className="h-20 w-20 items-center justify-center rounded-full bg-emerald-500">
+          <View
+            className="h-20 w-20 items-center justify-center rounded-3xl"
+            style={{ backgroundColor: palette.primary }}
+          >
             <Ionicons name="checkmark" size={42} color="#ffffff" />
           </View>
           <View className="items-center gap-2">
             <Text
-              className="text-center text-2xl font-bold text-neutral-950"
+              className="text-center text-2xl font-black text-neutral-950"
               selectable
             >
-              打卡成功！+1 条腿
+              打卡成功，+1 条腿
             </Text>
-            <Text className="text-center text-sm text-neutral-500" selectable>
+            <Text className="text-center text-sm font-medium text-neutral-500" selectable>
               {gym?.name ?? "岩馆"} 已记录到你的历史里
             </Text>
           </View>
-          <Pressable
-            onPress={() => router.back()}
-            className="h-12 items-center justify-center rounded-2xl bg-neutral-950 px-10"
-          >
-            <Text className="text-base font-semibold text-white">返回</Text>
-          </Pressable>
+          <View className="w-full max-w-[320px]">
+            <PrimaryButton label="返回" icon="arrow-back-outline" onPress={() => router.back()} />
+          </View>
         </View>
       ) : isLoading || locationState === "loading" ? (
         <View className="flex-1 items-center justify-center gap-3 px-6">
-          <ActivityIndicator color="#737373" />
-          <Text className="text-center text-neutral-500" selectable>
+          <ActivityIndicator color={palette.primary} />
+          <Text className="text-center font-medium text-neutral-500" selectable>
             正在获取定位...
           </Text>
         </View>
@@ -210,16 +206,16 @@ export default function CheckinFlowScreen() {
         <ScrollView
           contentInsetAdjustmentBehavior="automatic"
           contentContainerStyle={{
-            padding: 16,
-            paddingBottom: insets.bottom + 28,
-            gap: 14,
+            padding: 20,
+            paddingBottom: insets.bottom + 30,
+            gap: 20,
           }}
         >
-          <View className="gap-1">
-            <Text className="text-3xl font-bold text-neutral-950" selectable>
+          <View className="gap-2">
+            <Text className="text-[30px] font-black text-neutral-950" selectable>
               {gym.name}
             </Text>
-            <Text className="text-sm text-neutral-500" selectable>
+            <Text className="text-sm leading-5 text-neutral-500" selectable>
               {gym.address}
             </Text>
           </View>
@@ -233,78 +229,106 @@ export default function CheckinFlowScreen() {
             onManualConfirm={() => setManualConfirmed(true)}
           />
 
-          {canChooseFeel ? (
-            <View className="gap-3 rounded-3xl border border-neutral-100 bg-white p-4">
-              <Text className="text-lg font-semibold text-neutral-950">
+          <View
+            className="gap-4 rounded-3xl border p-5"
+            style={{ backgroundColor: palette.surface, borderColor: palette.line }}
+          >
+            <View className="gap-1">
+              <Text className="text-lg font-black text-neutral-950" selectable>
                 今天线路体感
               </Text>
-              <View className="gap-3">
-                {FEEL_OPTIONS.map((option) => {
-                  const isSubmitting = submittingFeel === option.value;
-                  const isDisabled = submittingFeel !== null;
-
-                  return (
-                    <Pressable
-                      key={option.value}
-                      disabled={isDisabled}
-                      onPress={() => handleSelectFeel(option.value)}
-                      className={`flex-row items-center gap-3 rounded-2xl border p-4 ${
-                        isDisabled
-                          ? "border-neutral-100 bg-neutral-50"
-                          : "border-neutral-200 bg-white"
-                      }`}
-                    >
-                      <View
-                        className="h-12 w-12 items-center justify-center rounded-2xl"
-                        style={{ backgroundColor: option.backgroundColor }}
-                      >
-                        <Text className="text-2xl">{option.icon}</Text>
-                      </View>
-                      <View className="flex-1 gap-1">
-                        <Text
-                          className="text-lg font-bold"
-                          style={{ color: option.color }}
-                          selectable
-                        >
-                          {option.label}
-                        </Text>
-                        <Text className="text-sm text-neutral-500" selectable>
-                          {option.description}
-                        </Text>
-                      </View>
-                      {isSubmitting ? (
-                        <ActivityIndicator color="#737373" />
-                      ) : null}
-                    </Pressable>
-                  );
-                })}
-              </View>
-
-              {errorMessage ? (
-                <View className="gap-3 rounded-2xl bg-red-50 p-3">
-                  <Text className="text-sm text-red-600" selectable>
-                    {errorMessage}
-                  </Text>
-                  <Pressable
-                    disabled={!selectedFeel || submittingFeel !== null}
-                    onPress={retrySubmit}
-                    className="h-10 items-center justify-center rounded-xl bg-red-600"
-                  >
-                    <Text className="font-semibold text-white">重试提交</Text>
-                  </Pressable>
-                </View>
-              ) : null}
-            </View>
-          ) : (
-            <View className="rounded-3xl border border-neutral-100 bg-white p-4">
-              <Text className="text-center text-sm text-neutral-500" selectable>
-                请先确认现场位置，再选择体感完成打卡
+              <Text className="text-sm text-neutral-500" selectable>
+                先选体感，再提交打卡
               </Text>
             </View>
-          )}
+
+            {canChooseFeel ? (
+              <View className="gap-3">
+                {FEEL_OPTIONS.map((option) => (
+                  <FeelOption
+                    key={option.value}
+                    option={option}
+                    selected={selectedFeel === option.value}
+                    disabled={submitting}
+                    onPress={() => setSelectedFeel(option.value)}
+                  />
+                ))}
+              </View>
+            ) : (
+              <View
+                className="rounded-2xl px-4 py-4"
+                style={{ backgroundColor: palette.softSurface }}
+              >
+                <Text className="text-center text-sm font-semibold text-neutral-600" selectable>
+                  请先确认现场位置，再选择体感完成打卡
+                </Text>
+              </View>
+            )}
+
+            {errorMessage ? (
+              <View className="rounded-2xl bg-red-50 p-3">
+                <Text className="text-sm font-semibold text-red-600" selectable>
+                  {errorMessage}
+                </Text>
+              </View>
+            ) : null}
+
+            <PrimaryButton
+              label="提交打卡"
+              icon="checkmark-circle-outline"
+              onPress={handleSubmit}
+              disabled={!canChooseFeel || !selectedFeel}
+              loading={submitting}
+            />
+          </View>
         </ScrollView>
       )}
     </View>
+  );
+}
+
+function FeelOption({
+  option,
+  selected,
+  disabled,
+  onPress,
+}: {
+  option: (typeof FEEL_OPTIONS)[number];
+  selected: boolean;
+  disabled: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      disabled={disabled}
+      onPress={onPress}
+      className="min-h-[76px] flex-row items-center gap-3 rounded-2xl border p-4"
+      style={{
+        borderColor: selected ? option.color : palette.line,
+        backgroundColor: selected ? option.backgroundColor : palette.surface,
+        opacity: disabled ? 0.6 : 1,
+      }}
+    >
+      <View
+        className="h-11 w-11 items-center justify-center rounded-2xl"
+        style={{ backgroundColor: option.backgroundColor }}
+      >
+        <Ionicons name={option.icon} size={23} color={option.color} />
+      </View>
+      <View className="flex-1 gap-1">
+        <Text className="text-base font-black" style={{ color: option.color }} selectable>
+          {option.label}
+        </Text>
+        <Text className="text-sm text-neutral-500" selectable>
+          {option.description}
+        </Text>
+      </View>
+      <Ionicons
+        name={selected ? "checkmark-circle" : "ellipse-outline"}
+        size={22}
+        color={selected ? option.color : palette.faint}
+      />
+    </Pressable>
   );
 }
 
@@ -325,20 +349,25 @@ function VerificationCard({
 }) {
   if (gpsVerified) {
     return (
-      <View className="items-center gap-3 rounded-3xl border border-emerald-100 bg-emerald-50 p-5">
-        <View className="h-16 w-16 items-center justify-center rounded-full bg-emerald-500">
-          <Ionicons name="checkmark" size={34} color="#ffffff" />
-        </View>
-        <View className="items-center gap-1">
-          <Text
-            className="text-center text-xl font-bold text-emerald-700"
-            selectable
+      <View
+        className="gap-4 rounded-3xl border p-5"
+        style={{ backgroundColor: palette.primarySoft, borderColor: "#b9d0c4" }}
+      >
+        <View className="flex-row items-center gap-3">
+          <View
+            className="h-14 w-14 items-center justify-center rounded-2xl"
+            style={{ backgroundColor: palette.primary }}
           >
-            已确认你在 {gymName}
-          </Text>
-          <Text className="text-center text-sm text-emerald-700" selectable>
-            距离 {formatDistance(distance)}
-          </Text>
+            <Ionicons name="shield-checkmark" size={30} color="#ffffff" />
+          </View>
+          <View className="flex-1 gap-1">
+            <Text className="text-lg font-black" style={{ color: palette.primary }} selectable>
+              已确认你在现场
+            </Text>
+            <Text className="text-sm font-semibold" style={{ color: palette.primary }} selectable>
+              {gymName} · 距离 {formatDistance(distance)}
+            </Text>
+          </View>
         </View>
       </View>
     );
@@ -347,48 +376,38 @@ function VerificationCard({
   const denied = permissionState === "denied";
 
   return (
-    <View className="gap-4 rounded-3xl border border-amber-100 bg-amber-50 p-5">
-      <View className="items-center gap-3">
-        <View className="h-16 w-16 items-center justify-center rounded-full bg-amber-500">
-          <Ionicons name="alert" size={32} color="#ffffff" />
+    <View
+      className="gap-4 rounded-3xl border p-5"
+      style={{ backgroundColor: palette.amberSoft, borderColor: "#fde68a" }}
+    >
+      <View className="flex-row items-center gap-3">
+        <View className="h-14 w-14 items-center justify-center rounded-2xl bg-amber-500">
+          <Ionicons name="alert" size={30} color="#ffffff" />
         </View>
-        <View className="items-center gap-1">
-          <Text
-            className="text-center text-xl font-bold text-amber-800"
-            selectable
-          >
-            无法验证位置
+        <View className="flex-1 gap-1">
+          <Text className="text-lg font-black text-amber-900" selectable>
+            无法自动验证位置
           </Text>
-          <Text className="text-center text-sm text-amber-800" selectable>
-            {distance === null
-              ? "无法获取距离"
-              : `距离 ${formatDistance(distance)}`}
+          <Text className="text-sm font-semibold text-amber-800" selectable>
+            {distance === null ? "无法获取距离" : `距离 ${formatDistance(distance)}`}
           </Text>
         </View>
       </View>
 
       {denied ? (
-        <Pressable
+        <SecondaryButton
+          label="去设置开启定位"
+          icon="settings-outline"
           onPress={() => Linking.openSettings()}
-          className="h-11 items-center justify-center rounded-2xl border border-amber-300 bg-white"
-        >
-          <Text className="font-semibold text-amber-800">
-            需要定位权限才能打卡，去设置开启
-          </Text>
-        </Pressable>
+        />
       ) : null}
 
-      <Pressable
+      <PrimaryButton
+        label={manualConfirmed ? "已手动确认在现场" : "我确实在现场"}
+        icon={manualConfirmed ? "checkmark-circle-outline" : "hand-left-outline"}
         onPress={onManualConfirm}
         disabled={manualConfirmed}
-        className={`h-12 items-center justify-center rounded-2xl ${
-          manualConfirmed ? "bg-emerald-600" : "bg-neutral-950"
-        }`}
-      >
-        <Text className="font-semibold text-white">
-          {manualConfirmed ? "已手动确认在现场" : "我确实在现场"}
-        </Text>
-      </Pressable>
+      />
     </View>
   );
 }
@@ -406,16 +425,13 @@ function CenteredMessage({
 }) {
   return (
     <View className="flex-1 items-center justify-center gap-4 px-6">
-      <Ionicons name={icon} size={36} color="#a3a3a3" />
+      <Ionicons name={icon} size={36} color={palette.faint} />
       <Text className="text-center text-neutral-500" selectable>
         {message}
       </Text>
-      <Pressable
-        onPress={onAction}
-        className="h-11 items-center justify-center rounded-2xl bg-neutral-950 px-8"
-      >
-        <Text className="font-semibold text-white">{actionLabel}</Text>
-      </Pressable>
+      <View className="w-full max-w-[260px]">
+        <PrimaryButton label={actionLabel} onPress={onAction} />
+      </View>
     </View>
   );
 }

@@ -1,19 +1,15 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { InstaQLEntity } from "@instantdb/react-native";
 import { useMemo } from "react";
-import {
-  ActivityIndicator,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { EmptyPanel, MetricPill, palette, SectionTitle } from "@/components/ui";
 import { useDeviceId } from "@/hooks/useDeviceId";
 import type { AppSchema } from "@/instant.schema";
 import { db } from "@/lib/db";
-import { relativeTime } from "@/lib/gymStatus";
 import { renderBug } from "@/lib/asciiBug";
+import { relativeTime } from "@/lib/gymStatus";
 import {
   getLevel,
   getNextLevelThreshold,
@@ -57,86 +53,112 @@ export default function ProfileScreen() {
 
   return (
     <View
-      className="flex-1 bg-neutral-50"
-      style={{ paddingTop: insets.top }}
+      className="flex-1"
+      style={{ backgroundColor: palette.page, paddingTop: insets.top }}
     >
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
-          paddingHorizontal: 16,
-          paddingTop: 8,
-          paddingBottom: insets.bottom + 28,
-          gap: 16,
+          paddingHorizontal: 20,
+          paddingTop: 12,
+          paddingBottom: insets.bottom + 30,
+          gap: 22,
         }}
       >
-        <Text className="text-3xl font-bold text-neutral-950">多足虫</Text>
+        <View className="gap-1">
+          <Text className="text-[32px] font-black text-neutral-950" selectable>
+            多足虫
+          </Text>
+          <Text className="text-sm font-medium text-neutral-500" selectable>
+            每次打卡，都会多长一条腿
+          </Text>
+        </View>
 
         {isLoading ? (
-          <EmptyState text="正在加载成长数据..." loading />
+          <EmptyPanel icon="bug-outline" text="正在加载成长数据..." loading />
         ) : error ? (
-          <EmptyState text={`加载失败：${error.message}`} />
+          <EmptyPanel icon="alert-circle-outline" text={`加载失败：${error.message}`} />
         ) : (
           <>
-            <View className="items-center rounded-3xl border border-neutral-100 bg-white px-4 py-6">
-              <Text
-                className="text-center text-lg leading-7 text-neutral-900"
-                selectable
-                style={{ fontFamily: "SpaceMono" }}
-              >
-                {renderBug(stats.total)}
-              </Text>
-              <Text className="mt-3 text-sm text-neutral-500" selectable>
-                {stats.total > 32
-                  ? `显示前 32 条腿，共 ${stats.total} 次打卡`
-                  : `${stats.total} 条腿`}
-              </Text>
-            </View>
-
-            <View className="gap-3 rounded-3xl border border-neutral-100 bg-white p-5">
-              <View className="flex-row items-center justify-between gap-3">
-                <View className="gap-1">
-                  <Text className="text-sm text-neutral-500" selectable>
+            <View
+              className="gap-5 rounded-3xl border p-5"
+              style={{
+                backgroundColor: palette.surface,
+                borderColor: palette.line,
+                boxShadow: "0 8px 24px rgba(18, 60, 53, 0.08)",
+              }}
+            >
+              <View className="flex-row items-center justify-between gap-4">
+                <View className="flex-1 gap-1">
+                  <Text className="text-sm font-bold text-neutral-500" selectable>
                     当前等级
                   </Text>
-                  <Text className="text-2xl font-bold text-neutral-950" selectable>
+                  <Text className="text-3xl font-black text-neutral-950" selectable>
                     {level}
                   </Text>
                 </View>
-                <View className="h-12 w-12 items-center justify-center rounded-full bg-neutral-950">
-                  <Ionicons name="bug-outline" size={24} color="#ffffff" />
+                <View
+                  className="h-14 w-14 items-center justify-center rounded-2xl"
+                  style={{ backgroundColor: palette.primary }}
+                >
+                  <Ionicons name="bug-outline" size={28} color="#ffffff" />
                 </View>
               </View>
+
+              <View
+                className="items-center rounded-3xl px-4 py-6"
+                style={{ backgroundColor: palette.softSurface }}
+              >
+                <Text
+                  className="text-center text-lg leading-7 text-neutral-900"
+                  selectable
+                  style={{ fontFamily: "SpaceMono" }}
+                >
+                  {renderBug(stats.total)}
+                </Text>
+                <Text className="mt-3 text-sm font-semibold text-neutral-500" selectable>
+                  {stats.total > 32
+                    ? `显示前 32 条腿，共 ${stats.total} 次打卡`
+                    : `${stats.total} 条腿`}
+                </Text>
+              </View>
+
               {progress && nextThreshold ? (
                 <View className="gap-2">
-                  <View className="h-2 overflow-hidden rounded-full bg-neutral-100">
+                  <View className="h-3 overflow-hidden rounded-full bg-neutral-100">
                     <View
-                      className="h-full rounded-full bg-neutral-950"
-                      style={{ width: `${progress.percent}%` }}
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${progress.percent}%`,
+                        backgroundColor: palette.primary,
+                      }}
                     />
                   </View>
-                  <Text className="text-sm text-neutral-500" selectable>
+                  <Text className="text-sm font-medium text-neutral-500" selectable>
                     到下一等级还差 {nextThreshold - stats.total} 次
                   </Text>
                 </View>
               ) : (
-                <Text className="text-sm text-neutral-500" selectable>
+                <Text className="text-sm font-medium text-neutral-500" selectable>
                   已达到最高等级
                 </Text>
               )}
             </View>
 
             <View className="flex-row gap-2">
-              <StatCard label="总打卡" value={`${stats.total}`} />
-              <StatCard label="本月" value={`${stats.monthTotal}`} />
-              <StatCard
+              <MetricPill label="总打卡" value={`${stats.total}`} />
+              <MetricPill label="本月" value={`${stats.monthTotal}`} />
+              <MetricPill
                 label="最常去"
                 value={stats.topGym ? stats.topGym.name : "暂无"}
-                detail={stats.topGym ? `${stats.topGym.count} 次` : undefined}
               />
             </View>
 
-            <View className="gap-4 rounded-3xl border border-neutral-100 bg-white p-5">
-              <SectionHeader title="体感分布" />
+            <View
+              className="gap-4 rounded-3xl border p-5"
+              style={{ backgroundColor: palette.surface, borderColor: palette.line }}
+            >
+              <SectionTitle title="体感分布" />
               <View className="h-3 overflow-hidden rounded-full bg-neutral-100">
                 <View className="h-full flex-row">
                   {FEELS.map((feel) => {
@@ -164,11 +186,11 @@ export default function ProfileScreen() {
                         className="h-2.5 w-2.5 rounded-full"
                         style={{ backgroundColor: meta.barColor }}
                       />
-                      <Text className="flex-1 text-sm text-neutral-700" selectable>
+                      <Text className="flex-1 text-sm font-semibold text-neutral-700" selectable>
                         {meta.label}
                       </Text>
                       <Text
-                        className="text-sm font-semibold text-neutral-950"
+                        className="text-sm font-black text-neutral-950"
                         selectable
                       >
                         {item.percent}%
@@ -180,11 +202,14 @@ export default function ProfileScreen() {
             </View>
 
             <View className="gap-3">
-              <SectionHeader title="最近打卡" />
-              <View className="overflow-hidden rounded-3xl border border-neutral-100 bg-white">
+              <SectionTitle title="最近打卡" />
+              <View
+                className="overflow-hidden rounded-3xl border"
+                style={{ backgroundColor: palette.surface, borderColor: palette.line }}
+              >
                 {stats.recent.length === 0 ? (
                   <View className="items-center justify-center gap-2 px-5 py-10">
-                    <Ionicons name="footsteps-outline" size={24} color="#a3a3a3" />
+                    <Ionicons name="footsteps-outline" size={24} color={palette.faint} />
                     <Text className="text-center text-sm text-neutral-400" selectable>
                       还没有打卡记录
                     </Text>
@@ -258,47 +283,6 @@ function buildStats(checkins: Checkin[], gymsById: Map<string, Gym>) {
   };
 }
 
-function SectionHeader({ title }: { title: string }) {
-  return (
-    <Text className="text-lg font-semibold text-neutral-950" selectable>
-      {title}
-    </Text>
-  );
-}
-
-function StatCard({
-  label,
-  value,
-  detail,
-}: {
-  label: string;
-  value: string;
-  detail?: string;
-}) {
-  return (
-    <View className="min-h-24 flex-1 justify-between rounded-2xl border border-neutral-100 bg-white p-3">
-      <Text className="text-xs text-neutral-500" selectable>
-        {label}
-      </Text>
-      <View className="gap-1">
-        <Text
-          className="text-xl font-bold text-neutral-950"
-          selectable
-          numberOfLines={2}
-          adjustsFontSizeToFit
-        >
-          {value}
-        </Text>
-        {detail ? (
-          <Text className="text-xs text-neutral-500" selectable>
-            {detail}
-          </Text>
-        ) : null}
-      </View>
-    </View>
-  );
-}
-
 function RecentCheckinRow({
   checkin,
   gymName,
@@ -313,11 +297,12 @@ function RecentCheckinRow({
   return (
     <View
       className={`flex-row items-center gap-3 px-4 py-4 ${
-        isLast ? "" : "border-b border-neutral-100"
+        isLast ? "" : "border-b"
       }`}
+      style={{ borderColor: palette.line }}
     >
       <View className="flex-1 gap-1">
-        <Text className="text-base font-semibold text-neutral-900" selectable>
+        <Text className="text-base font-bold text-neutral-900" selectable>
           {gymName}
         </Text>
         <Text className="text-xs text-neutral-500" selectable>
@@ -329,42 +314,18 @@ function RecentCheckinRow({
         style={{ backgroundColor: feel.backgroundColor }}
       >
         <Text
-          className="text-xs font-semibold"
+          className="text-xs font-black"
           style={{ color: feel.textColor }}
           selectable
         >
           {feel.label}
         </Text>
       </View>
-      <Text
-        className={`text-base font-bold ${
-          checkin.gpsVerified ? "text-emerald-600" : "text-neutral-300"
-        }`}
-        selectable
-      >
-        ✓
-      </Text>
-    </View>
-  );
-}
-
-function EmptyState({
-  text,
-  loading,
-}: {
-  text: string;
-  loading?: boolean;
-}) {
-  return (
-    <View className="items-center justify-center gap-2 rounded-3xl border border-neutral-100 bg-white px-5 py-14">
-      {loading ? (
-        <ActivityIndicator color="#737373" />
-      ) : (
-        <Ionicons name="alert-circle-outline" size={24} color="#a3a3a3" />
-      )}
-      <Text className="text-center text-sm text-neutral-400" selectable>
-        {text}
-      </Text>
+      <Ionicons
+        name={checkin.gpsVerified ? "shield-checkmark" : "shield-outline"}
+        size={18}
+        color={checkin.gpsVerified ? "#15803d" : palette.faint}
+      />
     </View>
   );
 }
@@ -382,24 +343,24 @@ function getFeelMeta(feel: string): {
   switch (feel) {
     case "hard":
       return {
-        label: "hard",
+        label: "偏硬",
         backgroundColor: "#fee2e2",
         textColor: "#dc2626",
         barColor: "#ef4444",
       };
     case "normal":
       return {
-        label: "normal",
-        backgroundColor: "#dbeafe",
-        textColor: "#2563eb",
-        barColor: "#3b82f6",
+        label: "正常",
+        backgroundColor: palette.primarySoft,
+        textColor: palette.primary,
+        barColor: palette.primary,
       };
     case "soft":
       return {
-        label: "soft",
-        backgroundColor: "#dcfce7",
-        textColor: "#16a34a",
-        barColor: "#22c55e",
+        label: "偏软",
+        backgroundColor: "#dbeafe",
+        textColor: "#2563eb",
+        barColor: "#3b82f6",
       };
     default:
       return {
