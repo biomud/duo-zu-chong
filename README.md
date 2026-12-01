@@ -1,4 +1,4 @@
-# 多足虫：上海攀岩馆换线追踪 App （InstantDB + Expo） 👋
+# DUOZUCHONG App （InstantDB + Expo） 👋
 
 [InstantDB Docs](https://www.instantdb.com/docs)
 [Expo Docs](https://docs.expo.dev/)
